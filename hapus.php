@@ -1,3 +1,4 @@
+
 <?php
 include "koneksi.php";
 
@@ -11,4 +12,3 @@ if($query){
     header("location:index.php?hapus=no");
 }
 exit();
-?>
