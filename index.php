@@ -3,12 +3,19 @@
 include "koneksi.php";
 
 $category_id = $_GET['category'] ?? '';
+$status = $_GET['status'] ?? '';
+
 $sql = "SELECT t.*, c.category AS category_name
         FROM todo t
-        LEFT JOIN category c ON t.id_category = c.id_category";
+        LEFT JOIN category c ON t.id_category = c.id_category
+        WHERE 1=1";
 
 if ($category_id != ''){
-    $sql .= " WHERE t.id_category = '$category_id'";
+    $sql .= " AND t.id_category = '$category_id'";
+}
+
+if ($status !=''){
+    $sql .= " AND t.status = '$status'";
 }
 
 $sql .= " ORDER BY t.id_todo DESC ";
@@ -35,6 +42,7 @@ $category = mysqli_query($koneksi, "SELECT * FROM category");
         <h2>TO DO LIST</h2>
     </div>
 
+    <div class="filter-kat">
     <form method="get">
         <label>Filter Kategori</label>
         <select name="category" onchange="this.form.submit()">
@@ -47,7 +55,21 @@ $category = mysqli_query($koneksi, "SELECT * FROM category");
             <?php } ?>
         </select>
     </form>
+    </div>
     <br>
+    <div class="filter-sta">
+        <form action="" method="get">
+            <label for="">FIlter Status</label>
+            <select name="status" onchange="this.form.submit()">
+                <option value="">Semua</option>
+                <option value="pending" <?= ($status == 'pending') ? 'selected' : ''?>>Pending</option>
+                <option value="done" <?= ($status == 'done') ? 'selected' : ''?>>Done</option>
+            </select>
+            <?php if($category_id !='') { ?>
+                <input type="hidden" name="category" value="<?=$category_id?>">
+           <?php } ?>
+        </form>
+    </div>
     <a href="tambah.php">[+]Tambah</a>
 
     <div class="container">
@@ -55,11 +77,8 @@ $category = mysqli_query($koneksi, "SELECT * FROM category");
             <?php while ($todo = mysqli_fetch_assoc($query)) { ?>
                 <div class="todo-card <?=$todo['status'] == 'done' ? 'dark' : 'light'?>">
                     <h3><?=$todo['judul'];?></h3>
-
                     <p><?=$todo['deskripsi'];?></p>
-
                     <strong>Kategori:</strong><?=$todo['category_name'];?><br><br>
-
                     <strong>Status:</strong><?=$todo['status'];?><br><br>
                     <a href="edit.php?id_todo=<?=$todo['id_todo']?>">Edit</a>
                     <a href="hapus.php?id_todo=<?=$todo['id_todo']?>">Hapus</a>
